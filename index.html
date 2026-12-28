@@ -1,0 +1,1863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Imprint Personal — Visual Micro-Learning</title>
+
+  <!-- Android / iOS Full-Screen PWA Meta Tags -->
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Imprint Personal" />
+  <meta name="application-name" content="Imprint Personal" />
+  <meta name="theme-color" content="#FAF8F5" id="meta-theme-color" />
+  <meta name="description" content="Personal visual micro-learning studio with interactive diagrams, quizzes, and Gemini-powered decks." />
+
+  <!-- Inline SVG App Icon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%2318181B'/%3E%3Ccircle cx='46' cy='46' r='16' fill='%23F59E0B'/%3E%3Crect x='68' y='30' width='30' height='32' rx='8' fill='%236366F1'/%3E%3Crect x='30' y='70' width='68' height='26' rx='10' fill='%2310B981'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%2318181B'/%3E%3Ccircle cx='46' cy='46' r='16' fill='%23F59E0B'/%3E%3Crect x='68' y='30' width='30' height='32' rx='8' fill='%236366F1'/%3E%3Crect x='30' y='70' width='68' height='26' rx='10' fill='%2310B981'/%3E%3C/svg%3E" />
+
+  <style>
+    :root {
+      --bg: #FAF8F5;
+      --surface: #FFFFFF;
+      --surface-2: #F3EFEA;
+      --border: #E7E2DA;
+      --text: #18181B;
+      --text-muted: #64615B;
+      --accent: #4F46E5;
+      --accent-soft: #EEF2FF;
+      --accent-text: #3730A3;
+      --success: #059669;
+      --success-soft: #ECFDF5;
+      --danger: #DC2626;
+      --danger-soft: #FEF2F2;
+      --amber: #D97706;
+      --amber-soft: #FFFBEB;
+      --shadow: 0 6px 24px rgba(24, 24, 27, 0.06);
+      --radius: 18px;
+      --radius-sm: 12px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0F1115;
+      --surface: #181B22;
+      --surface-2: #222631;
+      --border: #2C3140;
+      --text: #F4F4F6;
+      --text-muted: #9CA3AF;
+      --accent: #818CF8;
+      --accent-soft: rgba(129, 140, 248, 0.14);
+      --accent-text: #C7D2FE;
+      --success: #34D399;
+      --success-soft: rgba(52, 211, 153, 0.14);
+      --danger: #F87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+      --amber: #FBBF24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: var(--font);
+      min-height: 100vh;
+      transition: background 0.2s ease, color 0.2s ease;
+      overscroll-behavior-y: none;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: max(12px, env(safe-area-inset-top)) 16px 12px;
+    }
+    .topbar-inner {
+      max-width: 960px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 800; font-size: 1.05rem; letter-spacing: -0.02em;
+    }
+    .brand-logo {
+      width: 32px; height: 32px; border-radius: 9px;
+      background: #18181B; display: grid; place-items: center; flex-shrink: 0;
+    }
+    [data-theme="dark"] .brand-logo { background: #272B36; }
+    .top-actions { display: flex; align-items: center; gap: 6px; }
+
+    .icon-btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      border-radius: 11px; height: 38px; padding: 0 11px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      font-size: 0.85rem; font-weight: 600; cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .icon-btn:active { transform: scale(0.96); }
+    .icon-btn:hover { border-color: var(--accent); }
+    .icon-btn.primary {
+      background: var(--accent); color: #fff; border-color: var(--accent);
+    }
+    .icon-btn.primary:hover { opacity: 0.94; }
+
+    /* Container */
+    .container {
+      max-width: 960px; margin: 0 auto;
+      padding: 18px 16px calc(92px + env(safe-area-inset-bottom));
+    }
+
+    /* Stats strip */
+    .stats-row {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+      margin-bottom: 18px;
+    }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 12px 14px;
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .stat-val { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; }
+    .stat-lbl { font-size: 0.74rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+
+    /* Primary Mode Tabs */
+    .mode-tabs {
+      display: flex; gap: 8px; margin-bottom: 16px;
+      background: var(--surface-2); padding: 5px; border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+    .mode-tab {
+      flex: 1; border: none; background: transparent; color: var(--text-muted);
+      padding: 9px 10px; border-radius: 10px; font-weight: 700; font-size: 0.88rem;
+      cursor: pointer; transition: all 0.18s ease;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .mode-tab.active {
+      background: var(--surface); color: var(--text);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    /* Category Pills */
+    .pills {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+    .pills::-webkit-scrollbar { display: none; }
+    .pill {
+      white-space: nowrap; border: 1px solid var(--border); background: var(--surface);
+      color: var(--text-muted); border-radius: 999px; padding: 7px 14px;
+      font-size: 0.83rem; font-weight: 600; cursor: pointer; transition: all 0.15s ease;
+    }
+    .pill.active {
+      background: var(--text); color: var(--bg); border-color: var(--text);
+    }
+
+    /* Deck Grid */
+    .deck-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      gap: 14px;
+    }
+    .deck-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px;
+      box-shadow: var(--shadow); cursor: pointer;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+      position: relative; overflow: hidden;
+    }
+    .deck-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .deck-card:active { transform: scale(0.985); }
+    .deck-accent-bar {
+      position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    }
+    .deck-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .deck-badge {
+      font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+      padding: 4px 9px; border-radius: 999px;
+      background: var(--surface-2); color: var(--text-muted);
+    }
+    .deck-done-pill {
+      font-size: 0.72rem; font-weight: 700; padding: 4px 8px; border-radius: 999px;
+      background: var(--success-soft); color: var(--success);
+    }
+    .deck-title { font-size: 1.12rem; font-weight: 800; line-height: 1.25; margin: 4px 0 6px; letter-spacing: -0.015em; }
+    .deck-desc { font-size: 0.88rem; color: var(--text-muted); line-height: 1.45; margin: 0; }
+    .deck-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.79rem; color: var(--text-muted); font-weight: 600;
+      padding-top: 10px; border-top: 1px solid var(--border);
+    }
+    .deck-del-btn {
+      border: none; background: transparent; color: var(--text-muted);
+      cursor: pointer; padding: 4px 6px; border-radius: 6px; font-size: 0.8rem;
+    }
+    .deck-del-btn:hover { color: var(--danger); background: var(--danger-soft); }
+
+    /* For You Panel */
+    .panel-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px; margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .panel-card h3 { margin: 0 0 6px; font-size: 1.05rem; font-weight: 800; }
+    .panel-card p { margin: 0 0 12px; font-size: 0.88rem; color: var(--text-muted); line-height: 1.45; }
+
+    textarea, input[type="text"], input[type="password"], select {
+      width: 100%; border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      border-radius: 12px; padding: 11px 13px; font-family: inherit; font-size: 0.92rem;
+      outline: none; transition: border-color 0.15s ease;
+    }
+    textarea:focus, input:focus, select:focus { border-color: var(--accent); }
+    textarea { resize: vertical; min-height: 82px; line-height: 1.45; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .btn {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      border-radius: 12px; padding: 10px 16px; font-weight: 700; font-size: 0.88rem;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn.success { background: var(--success); color: #fff; border-color: var(--success); }
+
+    .pitch-list { display: grid; gap: 12px; margin-top: 14px; }
+    .pitch-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .pitch-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .pitch-title { font-weight: 800; font-size: 1.02rem; }
+    .pitch-why { font-size: 0.86rem; color: var(--text-muted); line-height: 1.45; margin: 0; }
+
+    /* Slide Player Overlay */
+    .overlay {
+      position: fixed; inset: 0; z-index: 100;
+      background: var(--bg);
+      display: none; flex-direction: column;
+      padding: max(12px, env(safe-area-inset-top)) 0 max(14px, env(safe-area-inset-bottom));
+    }
+    .overlay.open { display: flex; }
+
+    .player-header {
+      max-width: 700px; width: 100%; margin: 0 auto;
+      padding: 4px 16px 10px;
+    }
+    .progress-bars {
+      display: flex; gap: 5px; margin-bottom: 12px;
+    }
+    .prog-seg {
+      flex: 1; height: 4px; border-radius: 999px; background: var(--border);
+      overflow: hidden;
+    }
+    .prog-seg.filled { background: var(--accent); }
+    .prog-seg.current { background: color-mix(in srgb, var(--accent) 55%, var(--border)); }
+
+    .player-meta {
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .player-deck-name { font-size: 0.82rem; font-weight: 700; color: var(--text-muted); }
+
+    .player-stage {
+      flex: 1; max-width: 700px; width: 100%; margin: 0 auto;
+      padding: 8px 18px 16px;
+      overflow-y: auto;
+      display: flex; flex-direction: column; justify-content: center;
+      position: relative;
+      touch-action: pan-y;
+    }
+
+    .slide-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 24px; padding: 24px 20px;
+      box-shadow: var(--shadow);
+      animation: slideFade 0.24s ease;
+    }
+    @keyframes slideFade {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .slide-kicker {
+      font-size: 0.74rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--accent); margin-bottom: 6px;
+    }
+    .slide-title {
+      font-size: 1.4rem; font-weight: 800; letter-spacing: -0.02em;
+      line-height: 1.2; margin: 0 0 16px;
+    }
+    .slide-body {
+      font-size: 1rem; line-height: 1.62; color: var(--text); margin: 16px 0 0;
+    }
+    .slide-body strong {
+      color: var(--accent-text); background: var(--accent-soft);
+      padding: 1px 5px; border-radius: 5px; font-weight: 700;
+    }
+    .slide-takeaway {
+      margin-top: 16px; padding: 12px 14px; border-radius: 12px;
+      background: var(--amber-soft); border-left: 3px solid var(--amber);
+      font-size: 0.88rem; line-height: 1.45;
+    }
+
+    /* Visual Diagrams */
+    .diagram-box {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px; margin: 4px 0 6px;
+    }
+    .diag-flow {
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .diag-flow-node {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 13px;
+      display: flex; align-items: center; gap: 10px;
+      font-size: 0.88rem; font-weight: 600;
+    }
+    .diag-step-num {
+      width: 24px; height: 24px; border-radius: 999px; flex-shrink: 0;
+      background: var(--accent); color: #fff;
+      display: grid; place-items: center; font-size: 0.75rem; font-weight: 800;
+    }
+    .diag-arrow { text-align: center; color: var(--accent); font-weight: 800; font-size: 0.9rem; line-height: 1; }
+
+    .diag-compare {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    }
+    .diag-col {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px;
+    }
+    .diag-col-title {
+      font-size: 0.78rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.04em; color: var(--accent); margin-bottom: 6px;
+    }
+    .diag-col-text { font-size: 0.85rem; line-height: 1.4; color: var(--text); }
+
+    .diag-pyramid {
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    .diag-pyr-tier {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 12px; text-align: center;
+      font-size: 0.84rem; font-weight: 700;
+    }
+
+    .diag-cycle {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    }
+    .diag-cycle-node {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 11px; font-size: 0.84rem; font-weight: 600;
+      display: flex; align-items: flex-start; gap: 8px;
+    }
+
+    .diag-matrix {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    }
+    .diag-quad {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 11px;
+    }
+    .diag-quad-lbl { font-size: 0.72rem; font-weight: 800; color: var(--accent); text-transform: uppercase; margin-bottom: 4px; }
+    .diag-quad-val { font-size: 0.84rem; font-weight: 600; line-height: 1.35; }
+
+    /* Quiz */
+    .quiz-opt {
+      width: 100%; text-align: left;
+      background: var(--bg); border: 1.5px solid var(--border); color: var(--text);
+      border-radius: 14px; padding: 13px 15px; margin-bottom: 10px;
+      font-size: 0.94rem; font-weight: 600; cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .quiz-opt:hover:not(:disabled) { border-color: var(--accent); }
+    .quiz-opt.correct { background: var(--success-soft); border-color: var(--success); color: var(--success); }
+    .quiz-opt.wrong { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+    .quiz-feedback {
+      margin-top: 8px; padding: 12px 14px; border-radius: 12px;
+      background: var(--surface-2); font-size: 0.88rem; line-height: 1.45;
+    }
+
+    /* Player Footer */
+    .player-footer {
+      max-width: 700px; width: 100%; margin: 0 auto;
+      padding: 8px 16px 4px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 120;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(4px);
+      display: none; align-items: flex-end; justify-content: center;
+      padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    @media (min-width: 640px) {
+      .modal-backdrop { align-items: center; }
+    }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 22px; width: 100%; max-width: 540px;
+      max-height: 88vh; overflow-y: auto;
+      padding: 20px; box-shadow: var(--shadow);
+    }
+    .modal-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .modal-head h2 { margin: 0; font-size: 1.15rem; font-weight: 800; }
+    .field { margin-bottom: 13px; }
+    .field label {
+      display: block; font-size: 0.8rem; font-weight: 700;
+      color: var(--text-muted); margin-bottom: 5px;
+    }
+    .hint { font-size: 0.78rem; color: var(--text-muted); margin-top: 5px; line-height: 1.4; }
+    .status-msg {
+      margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+      font-size: 0.84rem; font-weight: 600; display: none;
+    }
+    .status-msg.show { display: block; }
+    .status-msg.ok { background: var(--success-soft); color: var(--success); }
+    .status-msg.err { background: var(--danger-soft); color: var(--danger); }
+    .status-msg.info { background: var(--accent-soft); color: var(--accent-text); }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: calc(22px + env(safe-area-inset-bottom)); left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--text); color: var(--bg);
+      padding: 10px 16px; border-radius: 999px;
+      font-size: 0.85rem; font-weight: 700;
+      opacity: 0; pointer-events: none; z-index: 200;
+      transition: all 0.22s ease; box-shadow: var(--shadow);
+      white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 128 128">
+            <circle cx="46" cy="46" r="18" fill="#F59E0B"/>
+            <rect x="68" y="28" width="32" height="34" rx="8" fill="#818CF8"/>
+            <rect x="28" y="70" width="72" height="28" rx="10" fill="#10B981"/>
+          </svg>
+        </div>
+        <span>Imprint Personal</span>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn primary" id="btn-open-create" title="Generate Deck with Gemini">+ Create</button>
+        <button class="icon-btn" id="btn-open-import" title="Import JSON Deck">Import</button>
+        <button class="icon-btn" id="btn-theme" title="Toggle Dark/Light Mode" aria-label="Toggle Theme">◐</button>
+        <button class="icon-btn" id="btn-open-settings" title="Gemini API & Backup Settings" aria-label="Settings">⚙</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Dashboard -->
+  <main class="container">
+    <!-- Stats Strip -->
+    <section class="stats-row" aria-label="Learning Progress">
+      <div class="stat-card">
+        <span class="stat-val" id="stat-streak">0</span>
+        <span class="stat-lbl">Day Streak</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-val" id="stat-mastered">0</span>
+        <span class="stat-lbl">Concepts</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-val" id="stat-decks">0</span>
+        <span class="stat-lbl">Decks</span>
+      </div>
+    </section>
+
+    <!-- Primary Mode Tabs -->
+    <nav class="mode-tabs" role="tablist">
+      <button class="mode-tab active" data-view="library">Library</button>
+      <button class="mode-tab" data-view="foryou">✦ For You</button>
+      <button class="mode-tab" data-view="review">Quick Review</button>
+    </nav>
+
+    <!-- VIEW 1: LIBRARY -->
+    <section id="view-library">
+      <div class="pills" id="category-pills"></div>
+      <div class="deck-grid" id="deck-grid"></div>
+    </section>
+
+    <!-- VIEW 2: FOR YOU (GEMINI RECOMMENDATIONS) -->
+    <section id="view-foryou" class="hidden">
+      <div class="panel-card">
+        <h3>✦ Personalized Topic Engine</h3>
+        <p>Tell Gemini what you're focused on. It reads your existing library so it never repeats topics, and pitches 3 fresh visual modules you can generate in one tap.</p>
+        <div class="field">
+          <label for="interest-profile">Your Personal Interest Profile</label>
+          <textarea id="interest-profile"></textarea>
+        </div>
+        <div class="btn-row">
+          <button class="btn primary" id="btn-suggest-topics">✦ Suggest 3 Fresh Modules</button>
+          <button class="btn" id="btn-save-profile">Save Profile</button>
+        </div>
+        <div id="foryou-status" class="status-msg"></div>
+      </div>
+
+      <div id="pitch-list" class="pitch-list"></div>
+    </section>
+
+    <!-- VIEW 3: QUICK REVIEW -->
+    <section id="view-review" class="hidden">
+      <div class="panel-card" id="review-card">
+        <h3>⚡ Daily Quick Review</h3>
+        <p>Rapid-fire recall across your decks to lock concepts into long-term memory.</p>
+        <div id="review-stage"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- SLIDE PLAYER OVERLAY -->
+  <div class="overlay" id="player-overlay" role="dialog" aria-modal="true">
+    <div class="player-header">
+      <div class="progress-bars" id="player-progress"></div>
+      <div class="player-meta">
+        <span class="player-deck-name" id="player-deck-title"></span>
+        <button class="icon-btn" id="btn-close-player">✕ Close</button>
+      </div>
+    </div>
+
+    <div class="player-stage" id="player-stage"></div>
+
+    <div class="player-footer">
+      <button class="btn" id="btn-prev-slide">← Back</button>
+      <span id="player-counter" style="font-size:0.82rem;font-weight:700;color:var(--text-muted);"></span>
+      <button class="btn primary" id="btn-next-slide">Next →</button>
+    </div>
+  </div>
+
+  <!-- MODAL: CREATE DECK WITH GEMINI -->
+  <div class="modal-backdrop" id="modal-create">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>✨ Create Visual Deck</h2>
+        <button class="icon-btn" data-close="modal-create">✕</button>
+      </div>
+      <div class="field">
+        <label for="create-topic">Topic, Book Title, or Pasted Notes</label>
+        <textarea id="create-topic" placeholder="e.g., How to negotiate vendor contracts, toddler emotional regulation, or paste your meeting/reading notes..."></textarea>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="field">
+          <label for="create-category">Category</label>
+          <select id="create-category">
+            <option value="My Decks">My Decks</option>
+            <option value="AI & Systems">AI & Systems</option>
+            <option value="Mental Models">Mental Models</option>
+            <option value="Finance & Business">Finance & Business</option>
+            <option value="Parenting & Life">Parenting & Life</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="create-length">Deck Length</label>
+          <select id="create-length">
+            <option value="4">4 Slides (Quick — 2 min)</option>
+            <option value="6">6 Slides (Deep — 4 min)</option>
+          </select>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary" id="btn-generate-deck" style="flex:1;">Generate with Gemini</button>
+      </div>
+      <div id="create-status" class="status-msg"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: IMPORT / PUSH FROM GEMINI -->
+  <div class="modal-backdrop" id="modal-import">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>📥 Import Deck from Gemini</h2>
+        <button class="icon-btn" data-close="modal-import">✕</button>
+      </div>
+      <p style="font-size:0.86rem;color:var(--text-muted);margin-top:0;line-height:1.45;">
+        Paste a JSON deck generated in any Gemini chat (single deck object or an array of decks). Markdown code fences are stripped automatically.
+      </p>
+      <div class="field">
+        <label for="import-json">Deck JSON</label>
+        <textarea id="import-json" style="min-height:140px;font-family:monospace;font-size:0.8rem;" placeholder='{"title": "...", "category": "Finance & Business", "slides": [...], "quiz": [...]}'></textarea>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary" id="btn-do-import" style="flex:1;">Import to Library</button>
+        <button class="btn" id="btn-copy-schema">Copy Gemini Prompt</button>
+      </div>
+      <div id="import-status" class="status-msg"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: SETTINGS (GEMINI API & BACKUP) -->
+  <div class="modal-backdrop" id="modal-settings">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>⚙ Settings & Gemini API</h2>
+        <button class="icon-btn" data-close="modal-settings">✕</button>
+      </div>
+
+      <div class="field">
+        <label for="setting-api-key">Google AI Studio API Key</label>
+        <input type="password" id="setting-api-key" placeholder="AIzaSy..." autocomplete="off" />
+        <div class="hint">Stored locally in your browser's <code>localStorage</code> and sent only to Google's Gemini API. Get a free key at <strong>aistudio.google.com/apikey</strong>.</div>
+      </div>
+
+      <div class="field">
+        <label for="setting-model">Gemini Model</label>
+        <select id="setting-model">
+          <option value="gemini-4-hydrogen">Gemini 4 Hydrogen (Default — Free Tier)</option>
+          <option value="gemini-3.8-flash">Gemini 3.8 Flash (Fast &amp; Capable)</option>
+          <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Ultra Fast)</option>
+          <option value="gemini-4-neon">Gemini 4 Neon (Frontier Speed)</option>
+          <option value="gemini-4-carbon">Gemini 4 Carbon (Deep Reasoning)</option>
+          <option value="gemini-helium">Gemini Helium</option>
+          <option value="custom">Custom Model ID…</option>
+        </select>
+      </div>
+
+      <div class="field hidden" id="custom-model-wrap">
+        <label for="setting-custom-model">Custom Model ID</label>
+        <input type="text" id="setting-custom-model" placeholder="e.g., gemini-2.5-flash" />
+      </div>
+
+      <div class="btn-row">
+        <button class="btn primary" id="btn-save-settings">Save Settings</button>
+        <button class="btn" id="btn-test-api">Test Connection</button>
+      </div>
+      <div id="settings-status" class="status-msg"></div>
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:20px 0;" />
+
+      <h3 style="margin:0 0 8px;font-size:0.95rem;">Library Backup &amp; Restore</h3>
+      <p style="font-size:0.82rem;color:var(--text-muted);margin:0 0 10px;">Export all your custom decks, streaks, and interest profile as a JSON file, or restore on a new device.</p>
+      <div class="btn-row">
+        <button class="btn" id="btn-export-backup">⬇ Export Backup</button>
+        <button class="btn" id="btn-trigger-restore">⬆ Restore Backup</button>
+        <input type="file" id="restore-file-input" accept="application/json" class="hidden" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ============================================================
+       1. DYNAMIC PWA MANIFEST FOR ANDROID / GALAXY S25 ULTRA
+       ============================================================ */
+    (function injectManifest() {
+      const iconSvg = "data:image/svg+xml," + encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#18181B"/><circle cx="184" cy="184" r="64" fill="#F59E0B"/><rect x="272" y="120" width="120" height="128" rx="32" fill="#6366F1"/><rect x="120" y="280" width="272" height="104" rx="40" fill="#10B981"/></svg>`
+      );
+      const manifest = {
+        name: "Imprint Personal",
+        short_name: "Imprint",
+        description: "Personal visual micro-learning studio with interactive diagrams and Gemini-powered decks.",
+        start_url: window.location.href.split('#')[0],
+        display: "standalone",
+        background_color: "#FAF8F5",
+        theme_color: "#4F46E5",
+        icons: [
+          { src: iconSvg, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+          { src: iconSvg, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+      const link = document.createElement("link");
+      link.rel = "manifest";
+      link.href = URL.createObjectURL(blob);
+      document.head.appendChild(link);
+    })();
+
+    /* ============================================================
+       2. DEFAULT PRE-LOADED DECKS
+       ============================================================ */
+    const DEFAULT_DECKS = [
+      {
+        id: "builtin-rag",
+        builtin: true,
+        title: "RAG Architecture Explained",
+        category: "AI & Systems",
+        color: "#4F46E5",
+        readTime: "3 min",
+        description: "How Retrieval-Augmented Generation grounds LLMs in private, up-to-date enterprise knowledge.",
+        slides: [
+          {
+            kicker: "The Core Problem",
+            title: "Why LLMs Hallucinate Private Facts",
+            diagramType: "compare",
+            diagramData: [
+              { label: "Base LLM", value: "Frozen at training cutoff; guesses when asked about internal docs." },
+              { label: "RAG Pipeline", value: "Fetches live, verified chunks first, then synthesizes an answer." }
+            ],
+            body: "A standalone model relies only on **parametric memory** baked into its weights. **RAG** adds an external, searchable library so answers stay current and auditable without retraining.",
+            takeaway: "Think of RAG as giving a brilliant analyst an open-book exam with your company's exact wiki."
+          },
+          {
+            kicker: "End-to-End Pipeline",
+            title: "The 4 Stages of RAG",
+            diagramType: "flow",
+            diagramData: [
+              "1. Chunk & Embed internal docs into vectors",
+              "2. Vector + Keyword Search retrieves top-K passages",
+              "3. Reranker scores passages by true relevance",
+              "4. LLM generates grounded answer with citations"
+            ],
+            body: "High-performing RAG rarely relies on vector search alone. Combining **hybrid search** (semantic + BM25 keyword) with a **reranker** dramatically cuts irrelevant context.",
+            takeaway: "Garbage retrieved = garbage generated. Retrieval quality beats prompt tweaking."
+          },
+          {
+            kicker: "Failure Modes",
+            title: "Where Enterprise RAG Breaks",
+            diagramType: "matrix",
+            diagramData: [
+              { label: "Stale Docs", value: "Outdated Confluence pages pollute answers." },
+              { label: "Bad Chunking", value: "Splitting tables mid-row destroys meaning." },
+              { label: "Permissions", value: "Leaking HR/exec docs if ACLs aren't enforced." },
+              { label: "No Eval Loop", value: "Guessing quality instead of tracking faithfulness." }
+            ],
+            body: "Before scaling RAG, enforce **document-level ACLs** at retrieval time and automate **knowledge hygiene** so archived or duplicate pages never enter the index.",
+            takeaway: "Clean, permission-aware data is 80% of a production RAG win."
+          }
+        ],
+        quiz: [
+          {
+            q: "Why does hybrid search (vector + keyword) usually beat vector-only search in enterprise RAG?",
+            options: [
+              "It catches exact acronyms, ticket IDs, and product codes that embeddings can blur",
+              "It eliminates the need for an LLM at generation time",
+              "It removes the need to chunk long documents"
+            ],
+            answer: 0,
+            explain: "Semantic vectors capture meaning, while keyword search nails exact IDs, names, and jargon."
+          },
+          {
+            q: "When should access permissions (ACLs) be checked in an enterprise RAG system?",
+            options: [
+              "Only after the LLM finishes writing the answer",
+              "During retrieval, before chunks ever enter the LLM prompt",
+              "Permissions aren't needed if the model is private"
+            ],
+            answer: 1,
+            explain: "Filtering by user permissions at retrieval time prevents unauthorized data from ever reaching the model."
+          }
+        ]
+      },
+      {
+        id: "builtin-agents",
+        builtin: true,
+        title: "Agentic Workflows",
+        category: "AI & Systems",
+        color: "#0EA5E9",
+        readTime: "3 min",
+        description: "Moving from single-shot prompts to autonomous plan-act-observe loops with clear guardrails.",
+        slides: [
+          {
+            kicker: "Mental Shift",
+            title: "Workflows vs. Autonomous Agents",
+            diagramType: "compare",
+            diagramData: [
+              { label: "Deterministic Workflow", value: "Fixed code paths; LLM fills in specific reasoning steps." },
+              { label: "Autonomous Agent", value: "LLM dynamically chooses which tools to call and when to stop." }
+            ],
+            body: "Don't reach for full autonomy first. Use **structured workflows** when the steps are predictable, and reserve **open-ended agents** for ambiguous research or triage tasks.",
+            takeaway: "Start with the simplest orchestration that reliably solves the task."
+          },
+          {
+            kicker: "The Core Loop",
+            title: "Plan → Act → Observe → Refine",
+            diagramType: "cycle",
+            diagramData: [
+              "1. Plan: Break goal into concrete sub-steps",
+              "2. Act: Call an MCP tool, API, or database",
+              "3. Observe: Inspect tool output & errors",
+              "4. Refine: Retry, escalate, or finalize"
+            ],
+            body: "An agent's power comes from **tool use** and **feedback loops**. When a tool returns an error, the agent reads the trace and self-corrects rather than failing silently.",
+            takeaway: "Well-typed tool schemas and clear error messages make agents 10x more reliable."
+          },
+          {
+            kicker: "Production Safety",
+            title: "Human-in-the-Loop Guardrails",
+            diagramType: "pyramid",
+            diagramData: [
+              "Tier 3: Irreversible Actions (Require Human Approval)",
+              "Tier 2: Scoped Writes (Drafts, Tickets, Sandboxes)",
+              "Tier 1: Read-Only Tools (Search, Summarize, Triage)"
+            ],
+            body: "Classify every tool by **blast radius**. Let agents run freely on read-only lookups, gate writes behind **explicit approval**, and log every tool call for auditability.",
+            takeaway: "Autonomy should be earned per action tier, never granted blanket-wide."
+          }
+        ],
+        quiz: [
+          {
+            q: "Which action tier should generally require human-in-the-loop approval?",
+            options: [
+              "Searching internal documentation",
+              "Summarizing a support ticket",
+              "Deleting records, sending external emails, or modifying billing"
+            ],
+            answer: 2,
+            explain: "Irreversible or externally visible mutations carry the highest blast radius and should be gated."
+          },
+          {
+            q: "When is a deterministic workflow better than an autonomous agent?",
+            options: [
+              "When the sequence of steps is well-known and predictability/cost matter",
+              "When you want the model to invent new APIs",
+              "Never — autonomous agents are always cheaper and faster"
+            ],
+            answer: 0,
+            explain: "Deterministic workflows are faster, cheaper, and far easier to test when the process is known."
+          }
+        ]
+      },
+      {
+        id: "builtin-governance",
+        builtin: true,
+        title: "AI Governance & Risk",
+        category: "AI & Systems",
+        color: "#10B981",
+        readTime: "3 min",
+        description: "Practical enterprise guardrails that enable safe AI adoption without paralyzing teams.",
+        slides: [
+          {
+            kicker: "The Governance Paradox",
+            title: "Enablement Beats Blanket Bans",
+            diagramType: "compare",
+            diagramData: [
+              { label: "Ban Everything", value: "Drives Shadow AI onto personal phones and unsanctioned apps." },
+              { label: "Paved Road", value: "Provides approved tools, clear data tiers, and fast review." }
+            ],
+            body: "Employees use AI because it saves real time. Good **AI governance** builds a secure **paved road** so doing the right thing is easier than working around IT.",
+            takeaway: "Shadow AI is a symptom of missing approved tools, not malicious employees."
+          },
+          {
+            kicker: "Data Classification",
+            title: "The 3-Zone Data Rule",
+            diagramType: "pyramid",
+            diagramData: [
+              "Red: Restricted IP / PII / Export-Controlled (Approved Enterprise Only)",
+              "Amber: Internal Business Docs (Zero-Retention Enterprise Tools)",
+              "Green: Public Info (Standard Approved Tools)"
+            ],
+            body: "Give staff a simple **traffic-light matrix** they can remember in 5 seconds. Pair policy with technical controls like **DLP** and enterprise zero-data-retention agreements.",
+            takeaway: "If a policy takes 20 pages to explain what can be pasted into a prompt, no one will follow it."
+          },
+          {
+            kicker: "Lifecycle",
+            title: "Continuous AI Risk Management",
+            diagramType: "flow",
+            diagramData: [
+              "1. Inventory: Maintain a live registry of AI tools & agents",
+              "2. Assess: Score data sensitivity, bias, and vendor terms",
+              "3. Monitor: Track usage, drift, and guardrail triggers",
+              "4. Review: Re-evaluate quarterly as models evolve"
+            ],
+            body: "AI isn't a one-time procurement checkbox. Models update silently, so **lightweight quarterly reviews** and **usage telemetry** keep risk aligned with reality.",
+            takeaway: "Govern the use case and data flow—not just the vendor logo."
+          }
+        ],
+        quiz: [
+          {
+            q: "What is the most common unintended consequence of a blanket ban on AI tools?",
+            options: [
+              "Instant elimination of all data leakage",
+              "Shadow AI — employees using unvetted personal accounts",
+              "Higher software licensing savings with zero productivity loss"
+            ],
+            answer: 1,
+            explain: "Without an approved paved road, teams quietly paste work into personal tools outside IT visibility."
+          },
+          {
+            q: "What makes a data classification policy actually work day-to-day?",
+            options: [
+              "Simple, memorable tiers backed by technical guardrails (DLP & zero-retention contracts)",
+              "A 40-page legal memo sent once a year",
+              "Requiring board approval for every prompt"
+            ],
+            answer: 0,
+            explain: "Clear rules people can recall instantly—reinforced by smart technical defaults—drive real compliance."
+          }
+        ]
+      },
+      {
+        id: "builtin-systems",
+        builtin: true,
+        title: "Systems Thinking",
+        category: "Mental Models",
+        color: "#F59E0B",
+        readTime: "3 min",
+        description: "See feedback loops, bottlenecks, and second-order effects before making big decisions.",
+        slides: [
+          {
+            kicker: "Beyond Linear Cause",
+            title: "Events vs. Underlying Structure",
+            diagramType: "pyramid",
+            diagramData: [
+              "Events: What just broke today?",
+              "Patterns: What keeps recurring over months?",
+              "Structures: What incentives & processes cause the pattern?"
+            ],
+            body: "Reacting to **events** keeps you firefighting forever. **Systems thinking** asks what underlying **structure or incentive** reliably produces the symptom.",
+            takeaway: "Every system is perfectly designed to get the results it currently gets."
+          },
+          {
+            kicker: "Feedback Loops",
+            title: "Reinforcing vs. Balancing Loops",
+            diagramType: "compare",
+            diagramData: [
+              { label: "Reinforcing Loop", value: "Compounds growth or decay (e.g., tech debt slowing delivery, causing more shortcuts)." },
+              { label: "Balancing Loop", value: "Pulls a system back toward a target (e.g., thermostat or capacity limits)." }
+            ],
+            body: "Spotting a **vicious reinforcing loop** early lets you intervene while the cost is small. Equally, identifying hidden **balancing loops** explains why reforms stall.",
+            takeaway: "Look for what is compounding—and what is quietly pushing back."
+          },
+          {
+            kicker: "Second-Order Thinking",
+            title: "Ask 'And Then What?'",
+            diagramType: "flow",
+            diagramData: [
+              "1. Decision: Cut QA headcount to save 15% this quarter",
+              "2. 1st-Order Effect: Budget looks great immediately",
+              "3. 2nd-Order Effect: Escaped bugs spike support tickets",
+              "4. 3rd-Order Effect: Engineering velocity stalls & churn rises"
+            ],
+            body: "First-order effects are obvious and immediate. **Second-order effects** arrive after a delay—and often reverse the initial win if ignored.",
+            takeaway: "Always map both the immediate payoff and the 6-month ripple effect."
+          }
+        ],
+        quiz: [
+          {
+            q: "According to the Iceberg model of systems thinking, where do the highest-leverage fixes live?",
+            options: [
+              "Reacting faster to individual daily events",
+              "Redesigning the underlying structures and incentives",
+              "Ignoring recurring patterns"
+            ],
+            answer: 1,
+            explain: "Changing the underlying structure or incentives fixes the root generator of recurring problems."
+          },
+          {
+            q: "What defines a reinforcing feedback loop?",
+            options: [
+              "It stabilizes a system around a fixed target",
+              "Output feeds back to amplify the same direction of change (compounding)",
+              "It only occurs in mechanical thermostats"
+            ],
+            answer: 1,
+            explain: "Reinforcing loops amplify change—either as virtuous compounding or vicious downward spirals."
+          }
+        ]
+      }
+    ];
+
+    const DEFAULT_PROFILE =
+      "Finance & wealth strategy (real estate rentals, ROI, smart investing), Parenting (raising a curious 2-year-old, emotional regulation & habits), Business & enterprise IT leadership (governance, vendor negotiation, strategy), Communication & executive presence, Personal development & health habits, and Applied AI (RAG, agentic workflows, AI governance).";
+
+    /* ============================================================
+       3. STATE & STORAGE
+       ============================================================ */
+    const KEYS = {
+      CUSTOM_DECKS: "imprint_personal_custom_decks_v2",
+      STATS: "imprint_personal_stats_v2",
+      SETTINGS: "imprint_personal_settings_v2",
+      PROFILE: "imprint_personal_profile_v2",
+      THEME: "imprint_personal_theme_v2"
+    };
+
+    const state = {
+      customDecks: loadJSON(KEYS.CUSTOM_DECKS, []),
+      stats: loadJSON(KEYS.STATS, { streak: 0, lastActiveDate: null, completedIds: [], masteredConcepts: 0 }),
+      settings: loadJSON(KEYS.SETTINGS, { apiKey: "", model: "gemini-4-hydrogen", customModel: "" }),
+      profile: localStorage.getItem(KEYS.PROFILE) || DEFAULT_PROFILE,
+      activeView: "library",
+      activeCategory: "All",
+      pitches: [],
+      // Player state
+      currentDeck: null,
+      slideIndex: 0, // 0..slides.length-1 = slides, slides.length..slides.length+quiz.length-1 = quiz, final = complete
+      quizAnswered: false,
+      quizScore: 0,
+      // Quick review state
+      reviewQueue: [],
+      reviewIdx: 0,
+      reviewScore: 0
+    };
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch { return fallback; }
+    }
+    function saveState() {
+      localStorage.setItem(KEYS.CUSTOM_DECKS, JSON.stringify(state.customDecks));
+      localStorage.setItem(KEYS.STATS, JSON.stringify(state.stats));
+      localStorage.setItem(KEYS.SETTINGS, JSON.stringify(state.settings));
+      localStorage.setItem(KEYS.PROFILE, state.profile);
+    }
+    function allDecks() {
+      return [...state.customDecks, ...DEFAULT_DECKS];
+    }
+    function activeModelId() {
+      return state.settings.model === "custom"
+        ? (state.settings.customModel || "gemini-4-hydrogen").trim()
+        : state.settings.model;
+    }
+
+    /* ============================================================
+       4. THEME & TOAST HELPERS
+       ============================================================ */
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem(KEYS.THEME, theme);
+      const meta = document.getElementById("meta-theme-color");
+      if (meta) meta.setAttribute("content", theme === "dark" ? "#0F1115" : "#FAF8F5");
+    }
+    applyTheme(localStorage.getItem(KEYS.THEME) || "light");
+
+    document.getElementById("btn-theme").addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next);
+    });
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function setStatus(id, msg, type = "info") {
+      const el = document.getElementById(id);
+      if (!msg) { el.className = "status-msg"; el.textContent = ""; return; }
+      el.className = `status-msg show ${type}`;
+      el.textContent = msg;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function formatBold(text) {
+      return escapeHtml(text).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+    }
+
+    /* ============================================================
+       5. DASHBOARD RENDERING
+       ============================================================ */
+    function renderStats() {
+      document.getElementById("stat-streak").textContent = state.stats.streak || 0;
+      document.getElementById("stat-mastered").textContent = state.stats.masteredConcepts || 0;
+      document.getElementById("stat-decks").textContent = allDecks().length;
+    }
+
+    function renderCategories() {
+      const cats = ["All", "My Decks", "AI & Systems", "Mental Models", "Finance & Business", "Parenting & Life"];
+      allDecks().forEach(d => { if (d.category && !cats.includes(d.category)) cats.push(d.category); });
+      const wrap = document.getElementById("category-pills");
+      wrap.innerHTML = cats.map(c => `
+        <button class="pill ${state.activeCategory === c ? "active" : ""}" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>
+      `).join("");
+      wrap.querySelectorAll(".pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activeCategory = btn.dataset.cat;
+          renderCategories();
+          renderDeckGrid();
+        });
+      });
+    }
+
+    function renderDeckGrid() {
+      const grid = document.getElementById("deck-grid");
+      const decks = allDecks().filter(d => {
+        if (state.activeCategory === "All") return true;
+        if (state.activeCategory === "My Decks") return !d.builtin || d.category === "My Decks";
+        return d.category === state.activeCategory;
+      });
+
+      if (!decks.length) {
+        grid.innerHTML = `<div class="panel-card" style="grid-column:1/-1;text-align:center;">
+          <h3>No decks in "${escapeHtml(state.activeCategory)}" yet</h3>
+          <p>Tap <strong>+ Create</strong> or head to <strong>✦ For You</strong> to generate a new visual deck with Gemini.</p>
+        </div>`;
+        return;
+      }
+
+      grid.innerHTML = decks.map(d => {
+        const done = state.stats.completedIds.includes(d.id);
+        const color = d.color || "#4F46E5";
+        return `
+          <article class="deck-card" data-deck-id="${escapeHtml(d.id)}">
+            <div class="deck-accent-bar" style="background:${escapeHtml(color)};"></div>
+            <div>
+              <div class="deck-top">
+                <span class="deck-badge">${escapeHtml(d.category || "My Decks")}</span>
+                ${done ? `<span class="deck-done-pill">✓ Done</span>` : ""}
+              </div>
+              <h3 class="deck-title">${escapeHtml(d.title)}</h3>
+              <p class="deck-desc">${escapeHtml(d.description || "")}</p>
+            </div>
+            <div class="deck-footer">
+              <span>${(d.slides || []).length} slides · ${escapeHtml(d.readTime || "3 min")}</span>
+              ${!d.builtin ? `<button class="deck-del-btn" data-del-id="${escapeHtml(d.id)}" title="Delete deck">🗑 Delete</button>` : `<span>Start →</span>`}
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".deck-card").forEach(card => {
+        card.addEventListener("click", (e) => {
+          const delBtn = e.target.closest(".deck-del-btn");
+          if (delBtn) {
+            e.stopPropagation();
+            const id = delBtn.dataset.delId;
+            if (confirm("Delete this custom deck?")) {
+              state.customDecks = state.customDecks.filter(x => x.id !== id);
+              saveState();
+              renderAll();
+              showToast("Deck deleted");
+            }
+            return;
+          }
+          const deck = allDecks().find(x => x.id === card.dataset.deckId);
+          if (deck) openPlayer(deck);
+        });
+      });
+    }
+
+    function renderAll() {
+      renderStats();
+      renderCategories();
+      renderDeckGrid();
+      document.getElementById("interest-profile").value = state.profile;
+    }
+
+    /* ============================================================
+       6. MODE TABS
+       ============================================================ */
+    document.querySelectorAll(".mode-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        state.activeView = tab.dataset.view;
+        document.querySelectorAll(".mode-tab").forEach(t => t.classList.toggle("active", t === tab));
+        document.getElementById("view-library").classList.toggle("hidden", state.activeView !== "library");
+        document.getElementById("view-foryou").classList.toggle("hidden", state.activeView !== "foryou");
+        document.getElementById("view-review").classList.toggle("hidden", state.activeView !== "review");
+        if (state.activeView === "review") startQuickReview();
+      });
+    });
+
+    /* ============================================================
+       7. SLIDE PLAYER + DIAGRAMS + TOUCH SWIPE
+       ============================================================ */
+    function renderDiagram(type, data) {
+      if (!data || !Array.isArray(data) || !data.length) return "";
+      if (type === "compare") {
+        return `<div class="diagram-box"><div class="diag-compare">
+          ${data.slice(0, 2).map(item => `
+            <div class="diag-col">
+              <div class="diag-col-title">${escapeHtml(item.label || "Option")}</div>
+              <div class="diag-col-text">${escapeHtml(item.value || item)}</div>
+            </div>`).join("")}
+        </div></div>`;
+      }
+      if (type === "pyramid") {
+        const widths = ["68%", "84%", "100%", "100%"];
+        return `<div class="diagram-box"><div class="diag-pyramid">
+          ${data.slice(0, 4).map((item, i) => `
+            <div class="diag-pyr-tier" style="width:${widths[i] || "100%"};">${escapeHtml(typeof item === "string" ? item : `${item.label}: ${item.value}`)}</div>
+          `).join("")}
+        </div></div>`;
+      }
+      if (type === "cycle") {
+        return `<div class="diagram-box"><div class="diag-cycle">
+          ${data.slice(0, 4).map((item, i) => `
+            <div class="diag-cycle-node">
+              <span class="diag-step-num">${i + 1}</span>
+              <span>${escapeHtml(typeof item === "string" ? item : `${item.label}: ${item.value}`)}</span>
+            </div>`).join("")}
+        </div></div>`;
+      }
+      if (type === "matrix") {
+        return `<div class="diagram-box"><div class="diag-matrix">
+          ${data.slice(0, 4).map(item => `
+            <div class="diag-quad">
+              <div class="diag-quad-lbl">${escapeHtml(item.label || "Factor")}</div>
+              <div class="diag-quad-val">${escapeHtml(item.value || item)}</div>
+            </div>`).join("")}
+        </div></div>`;
+      }
+      // Default: flow
+      return `<div class="diagram-box"><div class="diag-flow">
+        ${data.slice(0, 5).map((item, i) => `
+          <div class="diag-flow-node">
+            <span class="diag-step-num">${i + 1}</span>
+            <span>${escapeHtml(typeof item === "string" ? item : `${item.label}: ${item.value}`)}</span>
+          </div>
+          ${i < Math.min(data.length, 5) - 1 ? `<div class="diag-arrow">↓</div>` : ""}
+        `).join("")}
+      </div></div>`;
+    }
+
+    function openPlayer(deck) {
+      state.currentDeck = deck;
+      state.slideIndex = 0;
+      state.quizAnswered = false;
+      state.quizScore = 0;
+      document.getElementById("player-deck-title").textContent = deck.title;
+      document.getElementById("player-overlay").classList.add("open");
+      renderPlayerStep();
+    }
+
+    function closePlayer() {
+      document.getElementById("player-overlay").classList.remove("open");
+      state.currentDeck = null;
+      renderAll();
+    }
+
+    function totalSteps(deck) {
+      return (deck.slides?.length || 0) + (deck.quiz?.length || 0) + 1;
+    }
+
+    function renderPlayerStep() {
+      const deck = state.currentDeck;
+      if (!deck) return;
+      const slidesLen = deck.slides?.length || 0;
+      const quizLen = deck.quiz?.length || 0;
+      const total = totalSteps(deck);
+      const idx = state.slideIndex;
+
+      // Progress bars
+      const prog = document.getElementById("player-progress");
+      prog.innerHTML = Array.from({ length: total - 1 }, (_, i) => {
+        const cls = i < idx ? "filled" : (i === idx ? "current" : "");
+        return `<div class="prog-seg ${cls}"></div>`;
+      }).join("");
+
+      const stage = document.getElementById("player-stage");
+      const btnPrev = document.getElementById("btn-prev-slide");
+      const btnNext = document.getElementById("btn-next-slide");
+      const counter = document.getElementById("player-counter");
+
+      btnPrev.disabled = idx === 0;
+
+      // Case A: Content Slide
+      if (idx < slidesLen) {
+        const s = deck.slides[idx];
+        counter.textContent = `Slide ${idx + 1} of ${slidesLen}`;
+        btnNext.textContent = idx === slidesLen - 1 && quizLen > 0 ? "Quiz →" : "Next →";
+        btnNext.disabled = false;
+        stage.innerHTML = `
+          <div class="slide-card">
+            <div class="slide-kicker">${escapeHtml(s.kicker || `Concept ${idx + 1}`)}</div>
+            <h2 class="slide-title">${escapeHtml(s.title)}</h2>
+            ${renderDiagram(s.diagramType, s.diagramData)}
+            <p class="slide-body">${formatBold(s.body)}</p>
+            ${s.takeaway ? `<div class="slide-takeaway"><strong>Key Takeaway:</strong> ${escapeHtml(s.takeaway)}</div>` : ""}
+          </div>`;
+        return;
+      }
+
+      // Case B: Quiz Question
+      if (idx < slidesLen + quizLen) {
+        const qIdx = idx - slidesLen;
+        const q = deck.quiz[qIdx];
+        state.quizAnswered = false;
+        counter.textContent = `Quiz ${qIdx + 1} of ${quizLen}`;
+        btnNext.textContent = "Continue →";
+        btnNext.disabled = true;
+
+        stage.innerHTML = `
+          <div class="slide-card">
+            <div class="slide-kicker">Quick Check · ${qIdx + 1}/${quizLen}</div>
+            <h2 class="slide-title">${escapeHtml(q.q)}</h2>
+            <div id="quiz-options">
+              ${q.options.map((opt, i) => `
+                <button class="quiz-opt" data-opt="${i}">${escapeHtml(opt)}</button>
+              `).join("")}
+            </div>
+            <div id="quiz-fb" class="quiz-feedback hidden"></div>
+          </div>`;
+
+        stage.querySelectorAll(".quiz-opt").forEach(btn => {
+          btn.addEventListener("click", () => {
+            if (state.quizAnswered) return;
+            state.quizAnswered = true;
+            const chosen = Number(btn.dataset.opt);
+            const isCorrect = chosen === q.answer;
+            if (isCorrect) state.quizScore++;
+            stage.querySelectorAll(".quiz-opt").forEach((b, i) => {
+              b.disabled = true;
+              if (i === q.answer) b.classList.add("correct");
+              else if (i === chosen && !isCorrect) b.classList.add("wrong");
+            });
+            const fb = document.getElementById("quiz-fb");
+            fb.classList.remove("hidden");
+            fb.innerHTML = `<strong>${isCorrect ? "✓ Spot on!" : "Not quite."}</strong> ${escapeHtml(q.explain || "")}`;
+            btnNext.disabled = false;
+          });
+        });
+        return;
+      }
+
+      // Case C: Completion Screen
+      recordDeckCompletion(deck);
+      counter.textContent = "Completed";
+      btnNext.textContent = "Done ✓";
+      btnNext.disabled = false;
+      stage.innerHTML = `
+        <div class="slide-card" style="text-align:center;padding:34px 22px;">
+          <div style="font-size:2.6rem;margin-bottom:8px;">🎉</div>
+          <h2 class="slide-title" style="margin-bottom:8px;">Deck Mastered!</h2>
+          <p style="color:var(--text-muted);margin:0 0 18px;">You completed <strong>${escapeHtml(deck.title)}</strong>${quizLen ? ` and scored <strong>${state.quizScore}/${quizLen}</strong> on the quiz.` : "."}</p>
+          <div class="stats-row" style="max-width:340px;margin:0 auto;">
+            <div class="stat-card"><span class="stat-val">${state.stats.streak}</span><span class="stat-lbl">Streak</span></div>
+            <div class="stat-card"><span class="stat-val">${state.stats.masteredConcepts}</span><span class="stat-lbl">Concepts</span></div>
+            <div class="stat-card"><span class="stat-val">${slidesLen}</span><span class="stat-lbl">Slides</span></div>
+          </div>
+        </div>`;
+    }
+
+    function recordDeckCompletion(deck) {
+      const today = new Date().toISOString().slice(0, 10);
+      if (state.stats.lastActiveDate !== today) {
+        const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+        state.stats.streak = state.stats.lastActiveDate === yesterday ? (state.stats.streak + 1) : 1;
+        state.stats.lastActiveDate = today;
+      }
+      if (!state.stats.completedIds.includes(deck.id)) {
+        state.stats.completedIds.push(deck.id);
+        state.stats.masteredConcepts += (deck.slides?.length || 3);
+      }
+      saveState();
+    }
+
+    function nextSlide() {
+      if (!state.currentDeck) return;
+      const total = totalSteps(state.currentDeck);
+      if (state.slideIndex >= total - 1) { closePlayer(); return; }
+      const slidesLen = state.currentDeck.slides?.length || 0;
+      const quizLen = state.currentDeck.quiz?.length || 0;
+      if (state.slideIndex >= slidesLen && state.slideIndex < slidesLen + quizLen && !state.quizAnswered) return;
+      state.slideIndex++;
+      renderPlayerStep();
+    }
+
+    function prevSlide() {
+      if (!state.currentDeck || state.slideIndex <= 0) return;
+      state.slideIndex--;
+      renderPlayerStep();
+    }
+
+    document.getElementById("btn-close-player").addEventListener("click", closePlayer);
+    document.getElementById("btn-next-slide").addEventListener("click", nextSlide);
+    document.getElementById("btn-prev-slide").addEventListener("click", prevSlide);
+
+    // Keyboard navigation
+    document.addEventListener("keydown", (e) => {
+      if (!state.currentDeck) return;
+      if (e.key === "ArrowRight") nextSlide();
+      else if (e.key === "ArrowLeft") prevSlide();
+      else if (e.key === "Escape") closePlayer();
+    });
+
+    // Touch swipe gestures for Galaxy S25 Ultra
+    let touchStartX = 0, touchStartY = 0;
+    const stageEl = document.getElementById("player-stage");
+    stageEl.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+      touchStartY = e.changedTouches[0].screenY;
+    }, { passive: true });
+    stageEl.addEventListener("touchend", (e) => {
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      const dy = e.changedTouches[0].screenY - touchStartY;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (dx < 0) nextSlide();
+        else prevSlide();
+      }
+    }, { passive: true });
+
+    /* ============================================================
+       8. QUICK REVIEW MODE
+       ============================================================ */
+    function startQuickReview() {
+      const pool = [];
+      allDecks().forEach(d => {
+        (d.quiz || []).forEach(q => pool.push({ ...q, deckTitle: d.title }));
+      });
+      // Shuffle
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      state.reviewQueue = pool.slice(0, 5);
+      state.reviewIdx = 0;
+      state.reviewScore = 0;
+      renderReviewQuestion();
+    }
+
+    function renderReviewQuestion() {
+      const box = document.getElementById("review-stage");
+      if (!state.reviewQueue.length) {
+        box.innerHTML = `<p>No quiz questions available yet.</p>`;
+        return;
+      }
+      if (state.reviewIdx >= state.reviewQueue.length) {
+        box.innerHTML = `
+          <div style="text-align:center;padding:18px 8px;">
+            <div style="font-size:2.2rem;">⚡</div>
+            <h3 style="margin:6px 0;">Review Complete: ${state.reviewScore}/${state.reviewQueue.length}</h3>
+            <p style="color:var(--text-muted);">Great retention workout.</p>
+            <button class="btn primary" id="btn-review-again">Run Another Round</button>
+          </div>`;
+        document.getElementById("btn-review-again").addEventListener("click", startQuickReview);
+        return;
+      }
+
+      const item = state.reviewQueue[state.reviewIdx];
+      box.innerHTML = `
+        <div class="slide-kicker">${escapeHtml(item.deckTitle)} · ${state.reviewIdx + 1}/${state.reviewQueue.length}</div>
+        <h3 style="margin:4px 0 14px;font-size:1.08rem;">${escapeHtml(item.q)}</h3>
+        <div id="rev-opts">
+          ${item.options.map((o, i) => `<button class="quiz-opt" data-opt="${i}">${escapeHtml(o)}</button>`).join("")}
+        </div>
+        <div id="rev-fb" class="quiz-feedback hidden"></div>
+        <div class="btn-row hidden" id="rev-next-wrap">
+          <button class="btn primary" id="btn-rev-next">Next Question →</button>
+        </div>`;
+
+      let answered = false;
+      box.querySelectorAll(".quiz-opt").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (answered) return;
+          answered = true;
+          const chosen = Number(btn.dataset.opt);
+          const ok = chosen === item.answer;
+          if (ok) state.reviewScore++;
+          box.querySelectorAll(".quiz-opt").forEach((b, i) => {
+            b.disabled = true;
+            if (i === item.answer) b.classList.add("correct");
+            else if (i === chosen && !ok) b.classList.add("wrong");
+          });
+          const fb = document.getElementById("rev-fb");
+          fb.classList.remove("hidden");
+          fb.innerHTML = `<strong>${ok ? "✓ Correct!" : "Not quite."}</strong> ${escapeHtml(item.explain || "")}`;
+          document.getElementById("rev-next-wrap").classList.remove("hidden");
+        });
+      });
+      document.getElementById("btn-rev-next").addEventListener("click", () => {
+        state.reviewIdx++;
+        renderReviewQuestion();
+      });
+    }
+
+    /* ============================================================
+       9. DIRECT GEMINI API CLIENT
+       ============================================================ */
+    async function callGeminiJSON(prompt) {
+      const apiKey = (state.settings.apiKey || "").trim();
+      if (!apiKey) {
+        throw new Error("NO_KEY");
+      }
+      const model = activeModelId();
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseMimeType: "application/json",
+            temperature: 0.7
+          }
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data?.error?.message || `HTTP ${res.status}`);
+      }
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      const cleaned = rawText.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+      return JSON.parse(cleaned);
+    }
+
+    const DECK_SCHEMA_GUIDE = `{
+  "title": "Concise Deck Title",
+  "category": "Finance & Business | Parenting & Life | AI & Systems | Mental Models | My Decks",
+  "color": "#4F46E5",
+  "readTime": "3 min",
+  "description": "One crisp sentence summarizing what the learner will master.",
+  "slides": [
+    {
+      "kicker": "Short 2-3 word label",
+      "title": "Punchy Slide Headline",
+      "diagramType": "flow | compare | cycle | pyramid | matrix",
+      "diagramData": [
+        "For flow/cycle/pyramid: array of 3-4 concise strings",
+        "OR for compare (2 items) / matrix (4 items): array of {label, value} objects"
+      ],
+      "body": "2 crisp sentences explaining the concept. Wrap 2-3 key terms in **double asterisks**.",
+      "takeaway": "One memorable practical rule of thumb."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Practical scenario-based question?",
+      "options": ["Option A", "Option B", "Option C"],
+      "answer": 0,
+      "explain": "One-sentence explanation of why."
+    }
+  ]
+}`;
+
+    function normalizeDeck(obj, fallbackCategory = "My Decks") {
+      const palette = ["#4F46E5", "#0EA5E9", "#10B981", "#F59E0B", "#EC4899", "#8B5CF6"];
+      return {
+        id: obj.id || `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        builtin: false,
+        title: obj.title || "Untitled Deck",
+        category: obj.category || fallbackCategory,
+        color: obj.color || palette[Math.floor(Math.random() * palette.length)],
+        readTime: obj.readTime || `${Math.max(2, Math.round((obj.slides?.length || 4) * 0.7))} min`,
+        description: obj.description || "Custom visual micro-learning deck.",
+        slides: Array.isArray(obj.slides) ? obj.slides : [],
+        quiz: Array.isArray(obj.quiz) ? obj.quiz : []
+      };
+    }
+
+    async function generateDeckFromPrompt(topic, category, slideCount, statusElId) {
+      setStatus(statusElId, `Generating ${slideCount}-slide visual deck with ${activeModelId()}…`, "info");
+      const prompt = `You are an expert visual micro-learning designer (like the Imprint app).
+Create an engaging, concrete, practical visual learning deck on this topic:
+"${topic}"
+
+Requirements:
+- Exactly ${slideCount} slides, each with a varied diagramType ("flow", "compare", "cycle", "pyramid", or "matrix").
+- For "compare", diagramData MUST be an array of 2 objects: [{"label": "...", "value": "..."}, ...].
+- For "matrix", diagramData MUST be an array of 4 objects: [{"label": "...", "value": "..."}, ...].
+- For "flow", "cycle", or "pyramid", diagramData MUST be an array of 3 or 4 concise strings.
+- Include exactly 2 practical multiple-choice quiz questions (answer is 0-based index).
+- Set category to "${category}".
+- Return ONLY valid JSON matching this schema:
+${DECK_SCHEMA_GUIDE}`;
+
+      try {
+        const parsed = await callGeminiJSON(prompt);
+        if (!parsed.slides || !parsed.slides.length) throw new Error("Gemini returned an empty deck.");
+        const deck = normalizeDeck(parsed, category);
+        state.customDecks.unshift(deck);
+        saveState();
+        renderAll();
+        setStatus(statusElId, "", "");
+        showToast(`Created "${deck.title}"!`);
+        return deck;
+      } catch (err) {
+        if (err.message === "NO_KEY") {
+          setStatus(statusElId, "Add your free Google AI Studio API key in ⚙ Settings first.", "err");
+        } else {
+          setStatus(statusElId, `Generation error: ${err.message}`, "err");
+        }
+        return null;
+      }
+    }
+
+    /* ============================================================
+       10. "FOR YOU" TOPIC ENGINE
+       ============================================================ */
+    document.getElementById("btn-save-profile").addEventListener("click", () => {
+      state.profile = document.getElementById("interest-profile").value.trim() || DEFAULT_PROFILE;
+      saveState();
+      showToast("Interest profile saved");
+    });
+
+    document.getElementById("btn-suggest-topics").addEventListener("click", async () => {
+      state.profile = document.getElementById("interest-profile").value.trim() || DEFAULT_PROFILE;
+      saveState();
+      const existingTitles = allDecks().map(d => d.title).join("; ");
+      const btn = document.getElementById("btn-suggest-topics");
+      btn.disabled = true;
+      setStatus("foryou-status", `Brainstorming 3 tailored modules with ${activeModelId()}…`, "info");
+
+      const prompt = `Based on this learner's interest profile:
+"${state.profile}"
+
+Already in their library (DO NOT repeat or closely overlap):
+${existingTitles}
+
+Propose 3 distinct, high-impact visual micro-learning modules across different areas of their profile.
+Return ONLY valid JSON as an array of 3 objects:
+[
+  {
+    "title": "Punchy Module Title",
+    "category": "Finance & Business | Parenting & Life | AI & Systems | Mental Models",
+    "why": "One concise sentence on why this is immediately useful."
+  }
+]`;
+
+      try {
+        const pitches = await callGeminiJSON(prompt);
+        if (!Array.isArray(pitches) || !pitches.length) throw new Error("Unexpected response format.");
+        state.pitches = pitches;
+        renderPitches();
+        setStatus("foryou-status", "", "");
+      } catch (err) {
+        if (err.message === "NO_KEY") {
+          setStatus("foryou-status", "Add your Google AI Studio API key in ⚙ Settings to enable live recommendations.", "err");
+        } else {
+          setStatus("foryou-status", `Error: ${err.message}`, "err");
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    function renderPitches() {
+      const list = document.getElementById("pitch-list");
+      list.innerHTML = state.pitches.map((p, i) => `
+        <div class="pitch-card">
+          <div class="pitch-head">
+            <span class="deck-badge">${escapeHtml(p.category || "My Decks")}</span>
+          </div>
+          <div class="pitch-title">${escapeHtml(p.title)}</div>
+          <p class="pitch-why">${escapeHtml(p.why)}</p>
+          <div class="btn-row" style="margin-top:4px;">
+            <button class="btn primary" data-pitch-idx="${i}">✨ Generate Full Deck</button>
+          </div>
+        </div>
+      `).join("");
+
+      list.querySelectorAll("[data-pitch-idx]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const p = state.pitches[Number(btn.dataset.pitchIdx)];
+          btn.disabled = true;
+          btn.textContent = "Generating…";
+          const deck = await generateDeckFromPrompt(`${p.title} — ${p.why}`, p.category || "My Decks", 4, "foryou-status");
+          if (deck) {
+            btn.textContent = "✓ Open Deck";
+            btn.classList.remove("primary");
+            btn.classList.add("success");
+            btn.disabled = false;
+            btn.onclick = () => openPlayer(deck);
+          } else {
+            btn.disabled = false;
+            btn.textContent = "✨ Generate Full Deck";
+          }
+        });
+      });
+    }
+
+    /* ============================================================
+       11. MODALS: CREATE, IMPORT, SETTINGS
+       ============================================================ */
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    document.querySelectorAll("[data-close]").forEach(btn => {
+      btn.addEventListener("click", () => closeModal(btn.dataset.close));
+    });
+    document.querySelectorAll(".modal-backdrop").forEach(bg => {
+      bg.addEventListener("click", (e) => { if (e.target === bg) bg.classList.remove("open"); });
+    });
+
+    // Create modal
+    document.getElementById("btn-open-create").addEventListener("click", () => {
+      setStatus("create-status", "");
+      openModal("modal-create");
+    });
+    document.getElementById("btn-generate-deck").addEventListener("click", async () => {
+      const topic = document.getElementById("create-topic").value.trim();
+      if (!topic) { setStatus("create-status", "Please enter a topic or paste some notes.", "err"); return; }
+      const cat = document.getElementById("create-category").value;
+      const len = Number(document.getElementById("create-length").value);
+      const btn = document.getElementById("btn-generate-deck");
+      btn.disabled = true;
+      const deck = await generateDeckFromPrompt(topic, cat, len, "create-status");
+      btn.disabled = false;
+      if (deck) {
+        document.getElementById("create-topic").value = "";
+        closeModal("modal-create");
+        openPlayer(deck);
+      }
+    });
+
+    // Import modal
+    document.getElementById("btn-open-import").addEventListener("click", () => {
+      setStatus("import-status", "");
+      openModal("modal-import");
+    });
+
+    function importDecksFromRawJson(raw) {
+      const cleaned = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+      const parsed = JSON.parse(cleaned);
+      const arr = Array.isArray(parsed) ? parsed : [parsed];
+      let added = 0;
+      arr.forEach(item => {
+        if (item && item.title && Array.isArray(item.slides) && item.slides.length) {
+          state.customDecks.unshift(normalizeDeck(item));
+          added++;
+        }
+      });
+      if (!added) throw new Error("JSON must include a 'title' and a non-empty 'slides' array.");
+      saveState();
+      renderAll();
+      return added;
+    }
+
+    document.getElementById("btn-do-import").addEventListener("click", () => {
+      const raw = document.getElementById("import-json").value.trim();
+      if (!raw) { setStatus("import-status", "Paste deck JSON first.", "err"); return; }
+      try {
+        const count = importDecksFromRawJson(raw);
+        document.getElementById("import-json").value = "";
+        closeModal("modal-import");
+        showToast(`Imported ${count} deck${count > 1 ? "s" : ""}!`);
+      } catch (err) {
+        setStatus("import-status", `Invalid JSON: ${err.message}`, "err");
+      }
+    });
+
+    document.getElementById("btn-copy-schema").addEventListener("click", async () => {
+      const promptText = `Generate a visual micro-learning deck for my Imprint Personal app on [TOPIC]. Return ONLY valid JSON matching this exact schema:\n${DECK_SCHEMA_GUIDE}`;
+      try {
+        await navigator.clipboard.writeText(promptText);
+        showToast("Gemini prompt schema copied!");
+      } catch {
+        setStatus("import-status", "Clipboard blocked—copy manually from Settings.", "err");
+      }
+    });
+
+    // Settings modal
+    const modelSel = document.getElementById("setting-model");
+    const customWrap = document.getElementById("custom-model-wrap");
+    modelSel.addEventListener("change", () => {
+      customWrap.classList.toggle("hidden", modelSel.value !== "custom");
+    });
+
+    document.getElementById("btn-open-settings").addEventListener("click", () => {
+      document.getElementById("setting-api-key").value = state.settings.apiKey || "";
+      modelSel.value = state.settings.model || "gemini-4-hydrogen";
+      document.getElementById("setting-custom-model").value = state.settings.customModel || "";
+      customWrap.classList.toggle("hidden", modelSel.value !== "custom");
+      setStatus("settings-status", "");
+      openModal("modal-settings");
+    });
+
+    function readSettingsForm() {
+      state.settings.apiKey = document.getElementById("setting-api-key").value.trim();
+      state.settings.model = modelSel.value;
+      state.settings.customModel = document.getElementById("setting-custom-model").value.trim();
+      saveState();
+    }
+
+    document.getElementById("btn-save-settings").addEventListener("click", () => {
+      readSettingsForm();
+      setStatus("settings-status", `Saved! Active model: ${activeModelId()}`, "ok");
+      showToast("Settings saved");
+    });
+
+    document.getElementById("btn-test-api").addEventListener("click", async () => {
+      readSettingsForm();
+      if (!state.settings.apiKey) {
+        setStatus("settings-status", "Paste your Google AI Studio API key first.", "err");
+        return;
+      }
+      setStatus("settings-status", `Testing ${activeModelId()}…`, "info");
+      try {
+        const res = await callGeminiJSON('Return ONLY this JSON: {"ok": true, "message": "Connected"}');
+        if (res && res.ok) {
+          setStatus("settings-status", `✓ Connected to ${activeModelId()} successfully!`, "ok");
+        } else {
+          setStatus("settings-status", "Connected, but received unexpected JSON.", "ok");
+        }
+      } catch (err) {
+        setStatus("settings-status", `Connection failed: ${err.message}`, "err");
+      }
+    });
+
+    // Export / Restore backup
+    document.getElementById("btn-export-backup").addEventListener("click", () => {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        customDecks: state.customDecks,
+        stats: state.stats,
+        profile: state.profile
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `imprint-personal-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      showToast("Backup downloaded");
+    });
+
+    document.getElementById("btn-trigger-restore").addEventListener("click", () => {
+      document.getElementById("restore-file-input").click();
+    });
+    document.getElementById("restore-file-input").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data.customDecks)) state.customDecks = data.customDecks;
+          if (data.stats) state.stats = data.stats;
+          if (typeof data.profile === "string") state.profile = data.profile;
+          saveState();
+          renderAll();
+          showToast("Backup restored!");
+          closeModal("modal-settings");
+        } catch (err) {
+          setStatus("settings-status", `Restore failed: ${err.message}`, "err");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    /* ============================================================
+       12. URL HASH AUTO-IMPORT (#import=<base64-json>)
+       ============================================================ */
+    (function checkHashImport() {
+      const hash = window.location.hash || "";
+      if (!hash.startsWith("#import=")) return;
+      try {
+        const b64 = decodeURIComponent(hash.slice("#import=".length));
+        const jsonStr = decodeURIComponent(escape(atob(b64)));
+        const count = importDecksFromRawJson(jsonStr);
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+        showToast(`Auto-imported ${count} deck${count > 1 ? "s" : ""} from link!`);
+      } catch (e) {
+        console.warn("Hash import failed:", e);
+      }
+    })();
+
+    // Initial render
+    renderAll();
+  </script>
+</body>
+</html>
